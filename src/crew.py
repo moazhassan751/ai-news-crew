@@ -23,9 +23,21 @@ DEFAULT_NUM_RESULTS = 5
 
 
 def _get_llm() -> LLM:
-    """Create a Cerebras-backed LLM instance for the crew's agents."""
+    """Create an LLM instance for the crew's agents.
+
+    Prefer Groq for agent/tool calls (more compatible with CrewAI structured
+    responses), and fall back to Cerebras when Groq credentials are absent.
+    """
+    groq_api_key = os.environ.get("GROQ_API_KEY", "")
+    if groq_api_key:
+        return LLM(
+            model=os.environ.get("GROQ_MODEL", "groq/llama-3.3-70b-versatile"),
+            api_key=groq_api_key,
+            temperature=0.3,
+        )
+
     return LLM(
-        model="cerebras/zai-glm-4.7",
+        model=os.environ.get("CEREBRAS_MODEL", "cerebras/zai-glm-4.7"),
         api_key=os.environ.get("CEREBRAS_API_KEY", ""),
         temperature=0.3,
     )
