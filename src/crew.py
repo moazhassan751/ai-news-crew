@@ -23,10 +23,10 @@ DEFAULT_NUM_RESULTS = 5
 
 
 def _get_llm() -> LLM:
-    """Create a Groq-backed LLM instance for the crew's agents."""
+    """Create a Cerebras-backed LLM instance for the crew's agents."""
     return LLM(
-        model="groq/llama-3.3-70b-versatile",
-        api_key=os.environ.get("GROQ_API_KEY", ""),
+        model="cerebras/gpt-oss-120b",
+        api_key=os.environ.get("CEREBRAS_API_KEY", ""),
         temperature=0.3,
     )
 
