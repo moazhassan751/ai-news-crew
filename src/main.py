@@ -27,7 +27,7 @@ def main():
     logger = logging.getLogger(__name__)
 
     # Validate required env vars
-    required_vars = ["CEREBRAS_API_KEY", "SERPER_API_KEY"]
+    required_vars = ["GROQ_API_KEY", "SERPER_API_KEY"]
     missing = [v for v in required_vars if not os.environ.get(v)]
     if missing:
         logger.error(
