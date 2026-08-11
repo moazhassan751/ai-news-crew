@@ -19,7 +19,7 @@ class NewsFetcherInput(BaseModel):
     """Input schema for NewsFetcherTool."""
 
     topic: str
-    num_results: int = Field(default=10, ge=1, le=100)
+    num_results: int = Field(default=5, ge=1, le=20)
 
 
 class NewsArticle(BaseModel):
@@ -102,4 +102,5 @@ class NewsFetcherTool(BaseTool):
         logger.info(
             "Fetched %d unique articles for topic '%s'.", len(articles), topic
         )
-        return articles
+        # Hard-cap to num_results — Serper sometimes returns more than requested
+        return articles[:num_results]

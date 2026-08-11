@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 # Default topics if NEWS_TOPICS env var is not set
 DEFAULT_TOPICS = "AI,tech,finance,crypto"
-DEFAULT_NUM_RESULTS = 5
+DEFAULT_NUM_RESULTS = 3
 
 
 def _strip_cache_breakpoint(messages: list) -> list:
