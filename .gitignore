@@ -1,0 +1,20 @@
+# Vercel
+.vercel
+
+# Node
+node_modules/
+.next/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.env
+
+# Secrets / Keys
+*.json
+!vercel.json
+!package.json
+!package-lock.json
