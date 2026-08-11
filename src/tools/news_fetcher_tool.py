@@ -93,7 +93,7 @@ class NewsFetcherTool(BaseTool):
                 {
                     "title": title,
                     "link": link,
-                    "snippet": (item.get("snippet") or "").strip(),
+                    "snippet": (item.get("snippet") or "").strip()[:150],
                     "date": (item.get("date") or "").strip(),
                     "source": (item.get("source") or "").strip(),
                 }
