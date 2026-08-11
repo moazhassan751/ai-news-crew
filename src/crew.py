@@ -7,6 +7,7 @@ import os
 import logging
 from pathlib import Path
 
+import litellm
 from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
 
@@ -23,10 +24,16 @@ DEFAULT_NUM_RESULTS = 5
 
 
 def _get_llm() -> LLM:
-    """Create a Cerebras-backed LLM instance for the crew's agents."""
+    """Create a Groq-backed LLM instance.
+
+    Uses litellm.drop_params=True so that any provider-unsupported fields
+    (e.g. cache_breakpoint injected by litellm for Anthropic caching) are
+    silently dropped before the request reaches Groq.
+    """
+    litellm.drop_params = True
     return LLM(
-        model="cerebras/gpt-oss-120b",
-        api_key=os.environ.get("CEREBRAS_API_KEY", ""),
+        model="groq/llama-3.3-70b-versatile",
+        api_key=os.environ.get("GROQ_API_KEY", ""),
         temperature=0.3,
     )
 
