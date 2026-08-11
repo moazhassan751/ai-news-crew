@@ -15,6 +15,12 @@ export default function Dashboard() {
   const [isLoadingRecent, setIsLoadingRecent] = useState(true);
   const [recentError, setRecentError] = useState(null);
 
+  // Trigger State
+  const [isTriggering, setIsTriggering] = useState(false);
+  const [triggerSuccess, setTriggerSuccess] = useState(false);
+  const [triggerError, setTriggerError] = useState(null);
+
+
   // Fetch recent news on load and every 5 minutes
   useEffect(() => {
     fetchRecentNews();
@@ -63,6 +69,30 @@ export default function Dashboard() {
     }
   };
 
+  const handleTriggerPipeline = async () => {
+    setIsTriggering(true);
+    setTriggerError(null);
+    setTriggerSuccess(false);
+
+    try {
+      const res = await fetch("/api/trigger", { method: "POST" });
+      const data = await res.json();
+      
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to trigger pipeline.");
+      }
+      
+      setTriggerSuccess(true);
+      // Clear success message after 10 seconds
+      setTimeout(() => setTriggerSuccess(false), 10000);
+    } catch (err) {
+      setTriggerError(err.message);
+    } finally {
+      setIsTriggering(false);
+    }
+  };
+
+
   return (
     <div className="container">
       <header>
@@ -89,7 +119,7 @@ export default function Dashboard() {
         {isSearching && (
           <div className="loading">
             <div className="spinner"></div>
-            <p>Fetching and summarizing latest news via Cerebras...</p>
+            <p>Fetching and summarizing latest news via Groq...</p>
           </div>
         )}
 
@@ -123,7 +153,29 @@ export default function Dashboard() {
 
       {/* Recent Automated Runs Section */}
       <section className="section">
-        <h2>Recent Automated Runs</h2>
+        <div className="header-actions">
+          <h2>Recent Automated Runs</h2>
+          <button 
+            className="trigger-btn" 
+            onClick={handleTriggerPipeline}
+            disabled={isTriggering || triggerSuccess}
+          >
+            {isTriggering ? "Triggering..." : triggerSuccess ? "Triggered!" : "▶ Run Automated Pipeline"}
+          </button>
+        </div>
+
+        {triggerSuccess && (
+          <div className="trigger-success">
+            ✅ Pipeline successfully triggered! The bot is running in the background on GitHub. 
+            Check Slack in a few minutes, or refresh this page to see the new logs.
+          </div>
+        )}
+
+        {triggerError && (
+          <div className="error-message" style={{marginBottom: "1.5rem"}}>
+            {triggerError}
+          </div>
+        )}
         
         {isLoadingRecent && (
           <div className="loading">
