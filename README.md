@@ -8,7 +8,7 @@ A multi-agent "autonomous newsroom assistant" built with **CrewAI**. A crew of A
 GitHub Actions (Cron)
 ┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
 │  News Researcher│────▶│  News Summarizer  │────▶│  News Publisher  │
-│  (SerperDev API)│     │  (Cerebras LLM)   │     │  (Slack + Sheets)│
+│  (SerperDev API)│     │  (Groq LLM)       │     │  (Slack + Sheets)│
 └─────────────────┘     └──────────────────┘     └─────────────────┘
 
 Vercel (Next.js Dashboard + Python API)
@@ -25,7 +25,7 @@ Vercel (Next.js Dashboard + Python API)
 | Multi-agent orchestration | CrewAI |
 | Frontend Dashboard | Next.js (App Router) |
 | News search | Serper.dev API |
-| LLM (summarization/agents)| Cerebras API (Z.ai GLM 4.7 / Groq fallback) |
+| LLM (summarization/agents)| Groq API (llama-3.3-70b-versatile) |
 | Chat notifications | Slack SDK (`chat.postMessage`) |
 | Structured logging/DB | Google Sheets API (service account) |
 | Deployment & scheduling | GitHub Actions (Cron) + Vercel (Dashboard) |
@@ -104,7 +104,6 @@ Because the full multi-agent CrewAI pipeline takes several minutes to run, we us
 The heavy lifting (fetching, summarizing, Slack posting, Sheet logging) is handled by GitHub Actions running on a schedule.
 1. Go to your GitHub repository **Settings → Secrets and variables → Actions**.
 2. Add the following repository secrets:
-   - `CEREBRAS_API_KEY`
    - `GROQ_API_KEY`
    - `SERPER_API_KEY`
    - `SLACK_BOT_TOKEN`
@@ -118,7 +117,6 @@ The Next.js dashboard and lightweight, fast Python API routes (`/api/search` and
 1. Install Vercel CLI: `npm install -g vercel`
 2. Run `vercel` in the project root to deploy.
 3. In the Vercel dashboard, add the environment variables needed for the dashboard:
-   - `CEREBRAS_API_KEY`
    - `GROQ_API_KEY`
    - `SERPER_API_KEY`
    - `GOOGLE_SERVICE_ACCOUNT_JSON`
@@ -180,5 +178,5 @@ ai-news-bot/
 | `NEWS_TOPICS` | Optional | Comma-separated topics (default: `AI,tech,finance,crypto`) |
 | `CRON_SECRET` | ✅ (Vercel) | Secret for authenticating cron requests |
 | `GROQ_MODEL` | Optional | Groq model name (default: `llama-3.3-70b-versatile`) |
-| `NEWS_NUM_RESULTS` | Optional | Results per topic (default: `5`) |
+| `NEWS_NUM_RESULTS` | Optional | Results per topic (default: `3`) |
 | `MAX_CREW_DURATION` | Optional | Timeout in seconds (default: `260`) |

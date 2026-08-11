@@ -4,9 +4,9 @@ This document records judgment calls made during the build of the AI News Automa
 
 ## 1. LLM Integration Strategy
 
-**Decision**: Use CrewAI's native `LLM` class with `groq/llama-3.3-70b-versatile` for agents, and the `openai` Python SDK pointed at Groq's endpoint for the SummarizerTool.
+**Decision**: Use CrewAI's native `LLM` class with `groq/llama-3.3-70b-versatile` for agents, with a runtime patch for LiteLLM to handle strict API requirements.
 
-**Rationale**: CrewAI integrates Groq natively via LiteLLM under the hood — no need for manual OpenAI SDK configuration for the agents themselves. However, the SummarizerTool needs direct LLM access (it's a tool, not an agent), so it uses the `openai` SDK directly with Groq's OpenAI-compatible endpoint (`https://api.groq.com/openai/v1`). This keeps the tool self-contained and testable.
+**Rationale**: CrewAI integrates Groq natively via LiteLLM. However, Groq's API is exceptionally strict and rejects undocumented fields in the payload (specifically `cache_breakpoint` which LiteLLM injects for Anthropic caching). We introduced a monkey-patch in `crew.py` that wraps `litellm.completion` to scrub `cache_breakpoint` from the `messages` array before the request hits Groq. This ensures stability without modifying upstream CrewAI/LiteLLM code.
 
 ## 2. Slack Message Batching
 
@@ -28,9 +28,9 @@ This document records judgment calls made during the build of the AI News Automa
 
 ## 5. Default Number of Results
 
-**Decision**: Default to 5 results per topic (not 10).
+**Decision**: Default to 3 results per topic, and enforce a hard cap in the fetcher tool.
 
-**Rationale**: The spec suggests `num_results: int = 10`, but with 4 topics × 10 results = 40 articles to summarize in a single LLM call, this risks timeouts on Vercel (300s limit). 5 per topic (20 total) provides good coverage while staying well within the time budget. Configurable via `NEWS_NUM_RESULTS` env var.
+**Rationale**: Serper's `/news` endpoint ignores the `num` parameter and always returns 16-20 articles. With 4 topics, passing ~80 articles to the LLM (for summarization or tool execution) exceeded Groq's max tool output generation size, causing `tool_use_failed` errors. We added a hard cap (`articles[:num_results]`) in the `NewsFetcherTool` to enforce the limit, and lowered the default to 3 (max 12 articles total) to guarantee stability. Configurable via `NEWS_NUM_RESULTS` env var.
 
 ## 6. Google Sheets Auth: Dual Mode
 
@@ -72,4 +72,4 @@ This document records judgment calls made during the build of the AI News Automa
 
 **Decision**: Migrate from Vercel-only (Cron + Python Serverless) to a split architecture: GitHub Actions (Cron) + Vercel Next.js (Dashboard & Live Search API).
 
-**Rationale**: The full CrewAI pipeline execution time grew to several minutes due to Cerebras rate limits (5 RPM) and multiple agent steps. Vercel's free tier caps serverless functions at 60 seconds (10s for Hobby), causing the cron job to time out. By splitting the architecture, GitHub Actions handles the long-running cron job without strict timeouts, while Vercel hosts a fast Next.js dashboard and lightweight, single-step Python API endpoints (`/api/search`, `/api/news`) that easily fit within Vercel's limits.
+**Rationale**: The full CrewAI pipeline execution time grew to several minutes due to LLM processing times and multiple agent steps. Vercel's free tier caps serverless functions at 60 seconds (10s for Hobby), causing the cron job to time out. By splitting the architecture, GitHub Actions handles the long-running cron job without strict timeouts, while Vercel hosts a fast Next.js dashboard and lightweight, single-step Python API endpoints (`/api/search`, `/api/news`) that easily fit within Vercel's limits.
