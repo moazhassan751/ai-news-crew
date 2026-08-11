@@ -23,14 +23,35 @@ DEFAULT_TOPICS = "AI,tech,finance,crypto"
 DEFAULT_NUM_RESULTS = 5
 
 
-def _get_llm() -> LLM:
-    """Create a Groq-backed LLM instance.
+def _strip_cache_breakpoint(messages: list) -> list:
+    """Remove cache_breakpoint from messages — unsupported by Groq."""
+    return [
+        {k: v for k, v in msg.items() if k != "cache_breakpoint"}
+        for msg in messages
+    ]
 
-    Uses litellm.drop_params=True so that any provider-unsupported fields
-    (e.g. cache_breakpoint injected by litellm for Anthropic caching) are
-    silently dropped before the request reaches Groq.
+
+def _patch_litellm_for_groq() -> None:
+    """Monkey-patch litellm.completion to strip cache_breakpoint from messages.
+
+    CrewAI/litellm injects 'cache_breakpoint' into system messages for
+    Anthropic prompt caching. Groq explicitly rejects this field with a 400
+    error. Since this field is added after litellm callbacks fire, we wrap
+    the completion function itself.
     """
-    litellm.drop_params = True
+    original_completion = litellm.completion
+
+    def patched_completion(*args, **kwargs):
+        if "messages" in kwargs:
+            kwargs["messages"] = _strip_cache_breakpoint(kwargs["messages"])
+        return original_completion(*args, **kwargs)
+
+    litellm.completion = patched_completion
+
+
+def _get_llm() -> LLM:
+    """Create a Groq-backed LLM instance with cache_breakpoint stripped."""
+    _patch_litellm_for_groq()
     return LLM(
         model="groq/llama-3.3-70b-versatile",
         api_key=os.environ.get("GROQ_API_KEY", ""),
