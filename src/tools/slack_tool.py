@@ -16,18 +16,8 @@ logger = logging.getLogger(__name__)
 class SlackBotInput(BaseModel):
     """Input schema for SlackBotTool."""
 
-    channel: str = Field(
-        ...,
-        description="The Slack channel ID to post to (e.g. 'C01ABCDEF').",
-    )
-    items: str = Field(
-        ...,
-        description=(
-            "A JSON string representing a list of summary dicts, each with keys: "
-            "headline, summary, source_url. This is the output from the News "
-            "Summarizer tool."
-        ),
-    )
+    channel: str
+    items: str
 
 
 class SlackBotTool(BaseTool):

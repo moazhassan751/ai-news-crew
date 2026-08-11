@@ -24,18 +24,8 @@ SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 class SheetsLoggerInput(BaseModel):
     """Input schema for SheetsLoggerTool."""
 
-    items: str = Field(
-        ...,
-        description=(
-            "A JSON string representing a list of summary dicts, each with keys: "
-            "headline, summary, source_url. This is the output from the News "
-            "Summarizer tool."
-        ),
-    )
-    spreadsheet_id: str = Field(
-        ...,
-        description="The Google Sheets spreadsheet ID to log data to.",
-    )
+    items: str
+    spreadsheet_id: str
 
 
 def _get_credentials() -> service_account.Credentials | None:

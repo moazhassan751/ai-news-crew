@@ -18,15 +18,8 @@ logger = logging.getLogger(__name__)
 class NewsFetcherInput(BaseModel):
     """Input schema for NewsFetcherTool."""
 
-    topic: str = Field(
-        ..., description="The news topic to search for (e.g. 'AI', 'tech', 'crypto')."
-    )
-    num_results: int = Field(
-        default=10,
-        description="Number of news results to fetch (max 100).",
-        ge=1,
-        le=100,
-    )
+    topic: str
+    num_results: int = Field(default=10, ge=1, le=100)
 
 
 class NewsArticle(BaseModel):

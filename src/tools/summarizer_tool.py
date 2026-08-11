@@ -19,14 +19,7 @@ logger = logging.getLogger(__name__)
 class SummarizerInput(BaseModel):
     """Input schema for SummarizerTool."""
 
-    articles: Any = Field(
-        ...,
-        description=(
-            "A JSON string representing a list of article dicts, each with keys: "
-            "title, link, snippet, date, source. Pass the raw output from the "
-            "News Fetcher tool."
-        ),
-    )
+    articles: Any
 
 
 class SummaryItem(BaseModel):
