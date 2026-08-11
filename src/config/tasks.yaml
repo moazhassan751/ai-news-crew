@@ -1,0 +1,42 @@
+fetch_news:
+  description: >
+    Search for the latest trending news on EACH of the following topics: {topics}.
+    For each topic, use the News Fetcher tool with the topic name and fetch up to
+    {num_results} results. Combine all results into a single comprehensive list
+    of articles across all topics.
+  expected_output: >
+    A JSON array of article objects, each containing: title, link, snippet, date,
+    and source. The array should contain articles from ALL specified topics,
+    clearly covering each one.
+  agent: news_researcher
+
+summarize_news:
+  description: >
+    Take the raw news articles collected by the News Researcher and process them
+    through the News Summarizer tool. The tool will deduplicate near-identical
+    stories, produce a 2-3 sentence structured summary for each unique story,
+    and rank them by importance.
+
+    Pass the ENTIRE list of articles as a JSON string to the summarizer tool.
+  expected_output: >
+    A JSON array of summary objects, each containing: headline (rewritten),
+    summary (2-3 sentences), source_url, and date. Stories should be ranked
+    with the most important first. Duplicates should be removed.
+  agent: news_summarizer
+
+publish_news:
+  description: >
+    Distribute the finalized news summaries to two destinations:
+
+    1. **Slack**: Use the Slack Publisher tool to post all summaries to the
+       channel "{slack_channel}". Pass the summaries as a JSON string.
+
+    2. **Google Sheets**: Use the Sheets Logger tool to log all summaries to
+       spreadsheet "{spreadsheet_id}". Pass the summaries as a JSON string.
+
+    Confirm both deliveries succeeded and report any errors.
+  expected_output: >
+    A status report confirming:
+    - How many stories were posted to Slack (and any errors).
+    - How many rows were logged to Google Sheets (and any errors).
+  agent: news_publisher
