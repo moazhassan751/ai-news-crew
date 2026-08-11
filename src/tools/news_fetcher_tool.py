@@ -47,7 +47,7 @@ class NewsFetcherTool(BaseTool):
 
     def _run(self, topic: str, num_results: int = 10) -> list[dict[str, str]]:
         """Fetch news articles from Serper.dev."""
-        api_key = os.environ.get("SERPER_API_KEY")
+        api_key = os.environ.get("SERPER_API_KEY", "").strip().strip('"').strip("'")
         if not api_key:
             logger.error("SERPER_API_KEY environment variable is not set.")
             return []
