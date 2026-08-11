@@ -1,4 +1,4 @@
-crewai>=0.86.0
+crewai[tools,litellm]>=0.86.0
 litellm>=1.44.0
 openai>=1.40.0
 requests>=2.31.0
